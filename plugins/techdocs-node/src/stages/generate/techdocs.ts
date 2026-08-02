@@ -113,7 +113,13 @@ export class TechdocsGenerator implements GeneratorBase {
     }
 
     const resolvedDocsDir = docsDir ?? 'docs';
-    const docsSource = path.join(inputDir, resolvedDocsDir);
+    const docsSource = path.resolve(inputDir, resolvedDocsDir);
+    if (docsSource === path.resolve(inputDir)) {
+      logger.warn(
+        'Skipping source storage: docs_dir resolves to the input directory, which may contain non-documentation files',
+      );
+      return;
+    }
     if (await fs.pathExists(docsSource)) {
       await fs.copy(docsSource, path.join(sourcesDir, resolvedDocsDir), {
         filter,
