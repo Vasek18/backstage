@@ -153,8 +153,8 @@ Options:
                                   where Google fonts cannot be accessed. (default: false)
   --runAsDefaultUser              Bypass setting the container user as the same user and group id as host for Linux and MacOS (default: false)
   --include-sources               Include source Markdown files in the generated output under _sources/. (default: false)
-  --source-excludes <PATTERNS>    Glob patterns to exclude from _sources/ (for example, "*.png" "*.jpg"). Only applies
-                                  when --include-sources is set. (default: [])
+  --source-excludes <PATTERNS>    Patterns to exclude from _sources/. Supports exact names and extension patterns
+                                  (for example, "*.png" "*.jpg"). Only applies when --include-sources is set. (default: [])
   -v, --verbose                   Enable verbose output. (default: false)
   -h, --help                      display help for command
 ```

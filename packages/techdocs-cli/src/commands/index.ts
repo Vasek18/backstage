@@ -92,7 +92,7 @@ export function registerCommands(program: Command) {
     )
     .option(
       '--source-excludes <PATTERNS...>',
-      'Glob patterns to exclude from _sources/ (e.g. "*.png" "*.jpg"). Only applies when --include-sources is set.',
+      'Patterns to exclude from _sources/. Supports exact names (e.g. "build") and extension patterns (e.g. "*.png" "*.jpg"). Only applies when --include-sources is set.',
       [],
     )
     .alias('build')

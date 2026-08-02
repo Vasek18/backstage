@@ -62,7 +62,8 @@ export interface Config {
         enabled?: boolean;
 
         /**
-         * Glob patterns for files to exclude from source storage.
+         * Patterns for files to exclude from source storage.
+         * Supports exact names (e.g. "build") and extension patterns (e.g. "*.png").
          * These are additive with built-in excludes (.git, node_modules, etc.).
          */
         excludes?: string[];

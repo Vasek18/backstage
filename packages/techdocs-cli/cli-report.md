@@ -30,6 +30,7 @@ Options:
   --disableExternalFonts
   --docker-image <DOCKER_IMAGE>
   --etag <ETAG>
+  --include-sources
   --legacyCopyReadmeMdToIndexMd
   --no-docker
   --no-pull
@@ -38,6 +39,7 @@ Options:
   --runAsDefaultUser
   --site-name
   --source-dir <PATH>
+  --source-excludes <PATTERNS...>
   --techdocs-ref <HOST_TYPE:URL>
   -h, --help
   -v, --verbose

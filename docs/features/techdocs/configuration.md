@@ -162,7 +162,7 @@ techdocs:
   generator:
     preserveSources:
       enabled: true # default: false
-      excludes: # optional, glob patterns to exclude from _sources/
+      excludes: # optional, patterns to exclude from _sources/
         - '*.png'
         - '*.jpg'
         - '*.gif'
