@@ -65,6 +65,7 @@ export type GeneratorRunOptions = {
   runAsDefaultUser?: boolean;
   preserveSources?: boolean;
   sourceExcludes?: string[];
+  sourceAdditionalFiles?: string[];
 };
 
 // @public
