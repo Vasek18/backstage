@@ -38,6 +38,7 @@ Options:
   --output-dir <PATH>
   --runAsDefaultUser
   --site-name
+  --source-additional-files <FILES...>
   --source-dir <PATH>
   --source-excludes <PATTERNS...>
   --techdocs-ref <HOST_TYPE:URL>

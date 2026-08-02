@@ -209,6 +209,9 @@ export class DocsBuilder {
         sourceExcludes: this.config.getOptionalStringArray(
           'techdocs.generator.preserveSources.excludes',
         ),
+        sourceAdditionalFiles: this.config.getOptionalStringArray(
+          'techdocs.generator.preserveSources.additionalFiles',
+        ),
       });
 
       /**

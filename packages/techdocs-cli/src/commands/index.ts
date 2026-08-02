@@ -95,6 +95,11 @@ export function registerCommands(program: Command) {
       'Patterns to exclude from _sources/. Supports exact names (e.g. "build") and extension patterns (e.g. "*.png" "*.jpg"). Only applies when --include-sources is set.',
       [],
     )
+    .option(
+      '--source-additional-files <FILES...>',
+      'Additional files from the source root to include in _sources/ (e.g. "README.md" "CONTRIBUTING.md"). Only applies when --include-sources is set.',
+      [],
+    )
     .alias('build')
     .action(lazy(() => import('./generate/generate'), 'default'));
 

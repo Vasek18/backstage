@@ -206,5 +206,26 @@ describe('DocsBuilder', () => {
         }),
       );
     });
+
+    it('should pass additionalFiles from config', async () => {
+      const builder = createDocsBuilder(createEntity(), {
+        techdocs: {
+          generator: {
+            preserveSources: {
+              enabled: true,
+              additionalFiles: ['README.md', 'CONTRIBUTING.md'],
+            },
+          },
+        },
+      });
+      await builder.build();
+
+      expect(mockGeneratorRun).toHaveBeenCalledWith(
+        expect.objectContaining({
+          preserveSources: true,
+          sourceAdditionalFiles: ['README.md', 'CONTRIBUTING.md'],
+        }),
+      );
+    });
   });
 });

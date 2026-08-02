@@ -99,9 +99,17 @@ export class TechdocsGenerator implements GeneratorBase {
     outputDir: string;
     docsDir: string | undefined;
     sourceExcludes?: string[];
+    sourceAdditionalFiles?: string[];
     logger: LoggerService;
   }): Promise<void> {
-    const { inputDir, outputDir, docsDir, sourceExcludes, logger } = options;
+    const {
+      inputDir,
+      outputDir,
+      docsDir,
+      sourceExcludes,
+      sourceAdditionalFiles,
+      logger,
+    } = options;
     const sourcesDir = path.join(outputDir, '_sources');
     await fs.ensureDir(sourcesDir);
 
@@ -124,6 +132,23 @@ export class TechdocsGenerator implements GeneratorBase {
       await fs.copy(docsSource, path.join(sourcesDir, resolvedDocsDir), {
         filter,
       });
+    }
+
+    for (const fileName of sourceAdditionalFiles ?? []) {
+      const basename = path.basename(fileName);
+      const source = path.resolve(inputDir, fileName);
+      if (
+        !source.startsWith(path.resolve(inputDir)) ||
+        source === path.resolve(inputDir)
+      ) {
+        logger.warn(
+          `Skipping additional source file '${fileName}': path resolves outside the input directory`,
+        );
+        continue;
+      }
+      if (await fs.pathExists(source)) {
+        await fs.copy(source, path.join(sourcesDir, basename));
+      }
     }
 
     logger.info(`Preserved source files in ${sourcesDir}`);
@@ -260,6 +285,7 @@ export class TechdocsGenerator implements GeneratorBase {
         outputDir,
         docsDir,
         sourceExcludes: options.sourceExcludes,
+        sourceAdditionalFiles: options.sourceAdditionalFiles,
         logger: childLogger,
       });
     }

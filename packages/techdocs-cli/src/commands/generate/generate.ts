@@ -105,6 +105,7 @@ export default async function generate(opts: OptionValues) {
     runAsDefaultUser: opts.runAsDefaultUser,
     preserveSources: opts.includeSources,
     sourceExcludes: opts.sourceExcludes,
+    sourceAdditionalFiles: opts.sourceAdditionalFiles,
   });
 
   if (configIsTemporary) {

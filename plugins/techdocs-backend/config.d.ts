@@ -67,6 +67,13 @@ export interface Config {
          * These are additive with built-in excludes (.git, node_modules, etc.).
          */
         excludes?: string[];
+
+        /**
+         * Additional files from the input directory root to include in
+         * source storage alongside the docs directory. Useful for files
+         * like README.md that live at the repo root.
+         */
+        additionalFiles?: string[];
       };
 
       /**

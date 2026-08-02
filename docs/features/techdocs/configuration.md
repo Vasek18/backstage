@@ -167,11 +167,19 @@ techdocs:
         - '*.jpg'
         - '*.gif'
         - '*.svg'
+      additionalFiles: # optional, files from the repo root to include
+        - README.md
+        - CONTRIBUTING.md
 ```
 
 A set of built-in excludes is always applied regardless of configuration:
 `.git/`, `node_modules/`, `__pycache__/`, `.venv/`, and `*.pyc`.
 Adopter-provided `excludes` extend the built-in list.
+
+Use `additionalFiles` to include files from the input directory root
+alongside the docs directory. This is useful for files like `README.md`
+that live at the repo root and contain valuable context that is not part
+of the formal documentation site.
 
 Individual entities can override the global default using the
 `backstage.io/techdocs-source-storage` annotation with a value of `enabled`

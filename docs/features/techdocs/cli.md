@@ -155,6 +155,8 @@ Options:
   --include-sources               Include source Markdown files in the generated output under _sources/. (default: false)
   --source-excludes <PATTERNS>    Patterns to exclude from _sources/. Supports exact names and extension patterns
                                   (for example, "*.png" "*.jpg"). Only applies when --include-sources is set. (default: [])
+  --source-additional-files <FILES>  Additional files from the source root to include in _sources/ (for example,
+                                  "README.md" "CONTRIBUTING.md"). Only applies when --include-sources is set. (default: [])
   -v, --verbose                   Enable verbose output. (default: false)
   -h, --help                      display help for command
 ```
@@ -164,7 +166,8 @@ documentation source directory into a `_sources/` folder in the output. This
 preserves the original Markdown alongside the generated HTML, which is useful
 for MCP tools and other AI integrations that consume documentation content. Use
 `--source-excludes` to filter out files you do not want stored, for example
-large images.
+large images. Use `--source-additional-files` to include files from the source
+root that live outside the docs directory, for example `README.md`.
 
 ### Publish generated TechDocs sites
 

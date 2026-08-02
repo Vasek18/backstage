@@ -106,4 +106,23 @@ describe('generate', () => {
       }),
     );
   });
+
+  it('should pass sourceAdditionalFiles from --source-additional-files flag', async () => {
+    await generate({
+      sourceDir: '.',
+      outputDir: './site',
+      docker: false,
+      verbose: false,
+      includeSources: true,
+      sourceExcludes: [],
+      sourceAdditionalFiles: ['README.md', 'CONTRIBUTING.md'],
+    });
+
+    expect(mockRun).toHaveBeenCalledWith(
+      expect.objectContaining({
+        preserveSources: true,
+        sourceAdditionalFiles: ['README.md', 'CONTRIBUTING.md'],
+      }),
+    );
+  });
 });
