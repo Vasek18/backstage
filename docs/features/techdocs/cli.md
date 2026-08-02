@@ -166,8 +166,10 @@ documentation source directory into a `_sources/` folder in the output. This
 preserves the original Markdown alongside the generated HTML, which is useful
 for MCP tools and other AI integrations that consume documentation content. Use
 `--source-excludes` to filter out files you do not want stored, for example
-large images. Use `--source-additional-files` to include files from the source
-root that live outside the docs directory, for example `README.md`.
+large images. By default, `README.md` is included automatically if it exists
+in the source root. Use `--source-additional-files` to specify a different set
+of root files to include, or add `README.md` to `--source-excludes` to suppress
+the default.
 
 ### Publish generated TechDocs sites
 

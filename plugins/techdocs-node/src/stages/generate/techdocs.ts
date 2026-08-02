@@ -134,8 +134,12 @@ export class TechdocsGenerator implements GeneratorBase {
       });
     }
 
-    for (const fileName of sourceAdditionalFiles ?? []) {
+    const additionalFiles = sourceAdditionalFiles ?? ['README.md'];
+    for (const fileName of additionalFiles) {
       const basename = path.basename(fileName);
+      if (!filter(basename)) {
+        continue;
+      }
       const source = path.resolve(inputDir, fileName);
       if (
         !source.startsWith(path.resolve(inputDir)) ||

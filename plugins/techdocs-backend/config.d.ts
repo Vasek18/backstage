@@ -70,8 +70,10 @@ export interface Config {
 
         /**
          * Additional files from the input directory root to include in
-         * source storage alongside the docs directory. Useful for files
-         * like README.md that live at the repo root.
+         * source storage alongside the docs directory. Defaults to
+         * including README.md if not specified. Setting this replaces
+         * the default list. To suppress the default README.md, add it
+         * to the excludes list instead.
          */
         additionalFiles?: string[];
       };

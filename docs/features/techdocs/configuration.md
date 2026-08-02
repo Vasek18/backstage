@@ -177,9 +177,33 @@ A set of built-in excludes is always applied regardless of configuration:
 Adopter-provided `excludes` extend the built-in list.
 
 Use `additionalFiles` to include files from the input directory root
-alongside the docs directory. This is useful for files like `README.md`
-that live at the repo root and contain valuable context that is not part
-of the formal documentation site.
+alongside the docs directory. By default, `README.md` is included
+automatically if it exists in the input directory root. To include
+other files, list them explicitly:
+
+```yaml
+techdocs:
+  generator:
+    preserveSources:
+      enabled: true
+      additionalFiles:
+        - README.md
+        - CONTRIBUTING.md
+        - CHANGELOG.md
+```
+
+Setting `additionalFiles` replaces the default list. To disable the
+default `README.md` inclusion without adding other files, add
+`README.md` to the `excludes` list instead:
+
+```yaml
+techdocs:
+  generator:
+    preserveSources:
+      enabled: true
+      excludes:
+        - README.md
+```
 
 Individual entities can override the global default using the
 `backstage.io/techdocs-source-storage` annotation with a value of `enabled`
