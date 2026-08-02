@@ -46,7 +46,7 @@ import {
 } from './types';
 import { ForwardedError } from '@backstage/errors';
 import { DockerContainerRunner } from './DockerContainerRunner';
-import { LoggerService } from '@backstage/backend-plugin-api';
+import { isChildPath, LoggerService } from '@backstage/backend-plugin-api';
 import { TechDocsContainerRunner } from './types';
 
 /**
@@ -141,10 +141,7 @@ export class TechdocsGenerator implements GeneratorBase {
         continue;
       }
       const source = path.resolve(inputDir, fileName);
-      if (
-        !source.startsWith(path.resolve(inputDir)) ||
-        source === path.resolve(inputDir)
-      ) {
+      if (!isChildPath(path.resolve(inputDir), source)) {
         logger.warn(
           `Skipping additional source file '${fileName}': path resolves outside the input directory`,
         );
