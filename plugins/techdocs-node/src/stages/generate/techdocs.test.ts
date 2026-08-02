@@ -15,7 +15,7 @@
  */
 
 import { ConfigReader } from '@backstage/config';
-import { readGeneratorConfig } from './techdocs';
+import { readGeneratorConfig, createSourceExcludeFilter } from './techdocs';
 
 const mockLogger = {
   warn: jest.fn(),
@@ -176,5 +176,49 @@ describe('readGeneratorConfig', () => {
       pullImage: false,
       defaultPlugins: ['mkdocs-custom-plugin'],
     });
+  });
+});
+
+describe('createSourceExcludeFilter', () => {
+  it('should exclude built-in patterns by default', () => {
+    const filter = createSourceExcludeFilter();
+
+    expect(filter('/some/path/.git')).toBe(false);
+    expect(filter('/some/path/node_modules')).toBe(false);
+    expect(filter('/some/path/__pycache__')).toBe(false);
+    expect(filter('/some/path/.venv')).toBe(false);
+    expect(filter('/some/path/module.pyc')).toBe(false);
+  });
+
+  it('should allow non-excluded files', () => {
+    const filter = createSourceExcludeFilter();
+
+    expect(filter('/some/path/index.md')).toBe(true);
+    expect(filter('/some/path/guide.md')).toBe(true);
+    expect(filter('/some/path/mkdocs.yml')).toBe(true);
+    expect(filter('/some/path/diagram.png')).toBe(true);
+  });
+
+  it('should apply custom extension excludes', () => {
+    const filter = createSourceExcludeFilter(['*.png', '*.jpg']);
+
+    expect(filter('/some/path/diagram.png')).toBe(false);
+    expect(filter('/some/path/photo.jpg')).toBe(false);
+    expect(filter('/some/path/index.md')).toBe(true);
+  });
+
+  it('should apply custom directory excludes', () => {
+    const filter = createSourceExcludeFilter(['build']);
+
+    expect(filter('/some/path/build')).toBe(false);
+    expect(filter('/some/path/docs')).toBe(true);
+  });
+
+  it('should combine built-in and custom excludes', () => {
+    const filter = createSourceExcludeFilter(['*.svg']);
+
+    expect(filter('/some/path/.git')).toBe(false);
+    expect(filter('/some/path/icon.svg')).toBe(false);
+    expect(filter('/some/path/index.md')).toBe(true);
   });
 });

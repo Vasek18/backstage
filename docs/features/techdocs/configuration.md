@@ -141,6 +141,48 @@ techdocs:
       defaultPlugins: ['techdocs-core']
 ```
 
+### Source storage
+
+`techdocs.generator.preserveSources`
+
+(Optional) Preserves source Markdown files alongside the generated HTML
+output. When enabled, the generator config file (`mkdocs.yml`) and the
+documentation source directory are copied into a `_sources/` directory in
+TechDocs storage and served through the existing static docs API.
+
+This is useful for Model Context Protocol (MCP) tools and other AI
+integrations that consume documentation. Markdown uses fewer tokens and
+produces better results than converted HTML when used as input to large
+language models.
+
+**Configuration:**
+
+```yaml
+techdocs:
+  generator:
+    preserveSources:
+      enabled: true # default: false
+      excludes: # optional, glob patterns to exclude from _sources/
+        - '*.png'
+        - '*.jpg'
+        - '*.gif'
+        - '*.svg'
+```
+
+A set of built-in excludes is always applied regardless of configuration:
+`.git/`, `node_modules/`, `__pycache__/`, `.venv/`, and `*.pyc`.
+Adopter-provided `excludes` extend the built-in list.
+
+Individual entities can override the global default using the
+`backstage.io/techdocs-source-storage` annotation with a value of `enabled`
+or `disabled`. See
+[Well-known Annotations](../../software-catalog/well-known-annotations.md#backstageiotechdocs-source-storage)
+for details.
+
+When using the TechDocs CLI, use the `--include-sources` and
+`--source-excludes` flags instead. See the
+[CLI documentation](./cli.md) for details.
+
 ## Builder Configuration
 
 `techdocs.builder`

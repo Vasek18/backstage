@@ -85,6 +85,16 @@ export function registerCommands(program: Command) {
       'Bypass setting the container user as the same user and group id as host for Linux and MacOS',
       false,
     )
+    .option(
+      '--include-sources',
+      'Include source Markdown files in the generated output under _sources/.',
+      false,
+    )
+    .option(
+      '--source-excludes <PATTERNS...>',
+      'Glob patterns to exclude from _sources/ (e.g. "*.png" "*.jpg"). Only applies when --include-sources is set.',
+      [],
+    )
     .alias('build')
     .action(lazy(() => import('./generate/generate'), 'default'));
 

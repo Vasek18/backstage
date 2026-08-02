@@ -16,6 +16,7 @@
 
 import { Config } from '@backstage/config';
 import path from 'node:path';
+import fs from 'fs-extra';
 import {
   ScmIntegrationRegistry,
   ScmIntegrations,
@@ -91,6 +92,35 @@ export class TechdocsGenerator implements GeneratorBase {
     this.options = readGeneratorConfig(options.config, options.logger);
     this.containerRunner = options.containerRunner;
     this.scmIntegrations = options.scmIntegrations;
+  }
+
+  private async copySources(options: {
+    inputDir: string;
+    outputDir: string;
+    docsDir: string | undefined;
+    sourceExcludes?: string[];
+    logger: LoggerService;
+  }): Promise<void> {
+    const { inputDir, outputDir, docsDir, sourceExcludes, logger } = options;
+    const sourcesDir = path.join(outputDir, '_sources');
+    await fs.ensureDir(sourcesDir);
+
+    const filter = createSourceExcludeFilter(sourceExcludes);
+
+    const configFile = path.join(inputDir, 'mkdocs.yml');
+    if (await fs.pathExists(configFile)) {
+      await fs.copy(configFile, path.join(sourcesDir, 'mkdocs.yml'));
+    }
+
+    const resolvedDocsDir = docsDir ?? 'docs';
+    const docsSource = path.join(inputDir, resolvedDocsDir);
+    if (await fs.pathExists(docsSource)) {
+      await fs.copy(docsSource, path.join(sourcesDir, resolvedDocsDir), {
+        filter,
+      });
+    }
+
+    logger.info(`Preserved source files in ${sourcesDir}`);
   }
 
   /** {@inheritDoc GeneratorBase.run} */
@@ -217,6 +247,17 @@ export class TechdocsGenerator implements GeneratorBase {
      * Post Generate steps
      */
 
+    // Optionally preserve source files alongside the generated output
+    if (options.preserveSources) {
+      await this.copySources({
+        inputDir,
+        outputDir,
+        docsDir,
+        sourceExcludes: options.sourceExcludes,
+        logger: childLogger,
+      });
+    }
+
     // Add build timestamp and files to techdocs_metadata.json
     // Creates techdocs_metadata.json if file does not exist.
     await createOrUpdateMetadata(
@@ -233,6 +274,30 @@ export class TechdocsGenerator implements GeneratorBase {
       );
     }
   }
+}
+
+const BUILT_IN_EXCLUDES = [
+  '.git',
+  'node_modules',
+  '__pycache__',
+  '.venv',
+  '*.pyc',
+];
+
+/** @internal */
+export function createSourceExcludeFilter(
+  sourceExcludes?: string[],
+): (filePath: string) => boolean {
+  const allExcludes = [...BUILT_IN_EXCLUDES, ...(sourceExcludes ?? [])];
+  return (filePath: string): boolean => {
+    const basename = path.basename(filePath);
+    return !allExcludes.some(pattern => {
+      if (pattern.startsWith('*.')) {
+        return basename.endsWith(pattern.slice(1));
+      }
+      return basename === pattern;
+    });
+  };
 }
 
 export function readGeneratorConfig(

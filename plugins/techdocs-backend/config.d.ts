@@ -48,6 +48,27 @@ export interface Config {
       pullImage?: boolean;
 
       /**
+       * Preserve source Markdown files alongside the generated HTML output.
+       * When enabled, source files are stored under a `_sources/` directory
+       * in TechDocs storage and served through the existing static docs API.
+       */
+      preserveSources?: {
+        /**
+         * Enable source storage globally for all entities.
+         * Individual entities can override this with the
+         * `backstage.io/techdocs-source-storage` annotation.
+         * Defaults to false.
+         */
+        enabled?: boolean;
+
+        /**
+         * Glob patterns for files to exclude from source storage.
+         * These are additive with built-in excludes (.git, node_modules, etc.).
+         */
+        excludes?: string[];
+      };
+
+      /**
        * Override behavior specific to mkdocs.
        */
       mkdocs?: {

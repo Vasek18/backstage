@@ -103,6 +103,8 @@ export default async function generate(opts: OptionValues) {
     logStream: getLogStream(logger),
     siteOptions: { name: opts.siteName },
     runAsDefaultUser: opts.runAsDefaultUser,
+    preserveSources: opts.includeSources,
+    sourceExcludes: opts.sourceExcludes,
   });
 
   if (configIsTemporary) {

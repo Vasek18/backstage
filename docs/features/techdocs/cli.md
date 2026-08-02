@@ -152,9 +152,19 @@ Options:
   --disableExternalFonts          Disable external font downloads for all TechDocs sites. Useful for air-gapped environments
                                   where Google fonts cannot be accessed. (default: false)
   --runAsDefaultUser              Bypass setting the container user as the same user and group id as host for Linux and MacOS (default: false)
+  --include-sources               Include source Markdown files in the generated output under _sources/. (default: false)
+  --source-excludes <PATTERNS>    Glob patterns to exclude from _sources/ (for example, "*.png" "*.jpg"). Only applies
+                                  when --include-sources is set. (default: [])
   -v, --verbose                   Enable verbose output. (default: false)
   -h, --help                      display help for command
 ```
+
+When `--include-sources` is set, the generator copies the `mkdocs.yml` and the
+documentation source directory into a `_sources/` folder in the output. This
+preserves the original Markdown alongside the generated HTML, which is useful
+for MCP tools and other AI integrations that consume documentation content. Use
+`--source-excludes` to filter out files you do not want stored, for example
+large images.
 
 ### Publish generated TechDocs sites
 
