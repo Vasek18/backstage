@@ -176,7 +176,7 @@ Adopter-provided `excludes` extend the built-in list.
 Individual entities can override the global default using the
 `backstage.io/techdocs-source-storage` annotation with a value of `enabled`
 or `disabled`. See
-[Well-known Annotations](../../software-catalog/well-known-annotations.md#backstageiotechdocs-source-storage)
+[Well-known Annotations](../software-catalog/well-known-annotations.md#backstageiotechdocs-source-storage)
 for details.
 
 When using the TechDocs CLI, use the `--include-sources` and
