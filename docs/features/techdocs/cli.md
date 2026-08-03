@@ -161,8 +161,8 @@ Options:
   -h, --help                      display help for command
 ```
 
-When `--include-sources` is set, the generator copies the `mkdocs.yml` and the
-documentation source directory into a `_sources/` folder in the output. This
+When `--include-sources` is set, the generator copies the documentation source
+directory into a `_sources/` folder in the output. This
 preserves the original Markdown alongside the generated HTML, which is useful
 for MCP tools and other AI integrations that consume documentation content. Use
 `--source-excludes` to filter out files you do not want stored, for example

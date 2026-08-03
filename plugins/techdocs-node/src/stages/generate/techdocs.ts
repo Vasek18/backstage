@@ -30,6 +30,7 @@ import {
   validateDocsDirectory,
   validateMkdocsYaml,
 } from './helpers';
+import { getFileTreeRecursively } from '../publish/helpers';
 
 import {
   patchMkdocsYmlPreBuild,
@@ -110,16 +111,6 @@ export class TechdocsGenerator implements GeneratorBase {
       sourceAdditionalFiles,
       logger,
     } = options;
-    const sourcesDir = path.join(outputDir, '_sources');
-    await fs.ensureDir(sourcesDir);
-
-    const filter = createSourceExcludeFilter(sourceExcludes);
-
-    const configFile = path.join(inputDir, 'mkdocs.yml');
-    if (await fs.pathExists(configFile)) {
-      await fs.copy(configFile, path.join(sourcesDir, 'mkdocs.yml'));
-    }
-
     const resolvedDocsDir = docsDir ?? 'docs';
     const docsSource = path.resolve(inputDir, resolvedDocsDir);
     if (docsSource === path.resolve(inputDir)) {
@@ -128,6 +119,12 @@ export class TechdocsGenerator implements GeneratorBase {
       );
       return;
     }
+
+    const sourcesDir = path.join(outputDir, '_sources');
+    await fs.ensureDir(sourcesDir);
+
+    const filter = createSourceExcludeFilter(sourceExcludes);
+
     if (await fs.pathExists(docsSource)) {
       await fs.copy(docsSource, path.join(sourcesDir, resolvedDocsDir), {
         filter,
@@ -137,10 +134,10 @@ export class TechdocsGenerator implements GeneratorBase {
     const additionalFiles = sourceAdditionalFiles ?? ['README.md'];
     for (const fileName of additionalFiles) {
       const basename = path.basename(fileName);
-      if (!filter(basename)) {
+      const source = path.resolve(inputDir, fileName);
+      if (!filter(source)) {
         continue;
       }
-      const source = path.resolve(inputDir, fileName);
       if (!isChildPath(path.resolve(inputDir), source)) {
         logger.warn(
           `Skipping additional source file '${fileName}': path resolves outside the input directory`,
@@ -148,9 +145,26 @@ export class TechdocsGenerator implements GeneratorBase {
         continue;
       }
       if (await fs.pathExists(source)) {
+        const fileStat = await fs.lstat(source);
+        if (fileStat.isSymbolicLink()) {
+          logger.warn(
+            `Skipping additional source file '${fileName}': file is a symbolic link`,
+          );
+          continue;
+        }
         await fs.copy(source, path.join(sourcesDir, basename));
       }
     }
+
+    const fileTree = await getFileTreeRecursively(sourcesDir);
+    const files = fileTree
+      .map(f => path.relative(sourcesDir, f).split(path.sep).join('/'))
+      .sort();
+
+    await fs.writeJson(path.join(sourcesDir, 'manifest.json'), {
+      generatedAt: Date.now(),
+      files,
+    });
 
     logger.info(`Preserved source files in ${sourcesDir}`);
   }
@@ -323,6 +337,14 @@ export function createSourceExcludeFilter(
 ): (filePath: string) => boolean {
   const allExcludes = [...BUILT_IN_EXCLUDES, ...(sourceExcludes ?? [])];
   return (filePath: string): boolean => {
+    try {
+      const stat = fs.lstatSync(filePath);
+      if (stat.isSymbolicLink()) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
     const basename = path.basename(filePath);
     return !allExcludes.some(pattern => {
       if (pattern.startsWith('*.')) {

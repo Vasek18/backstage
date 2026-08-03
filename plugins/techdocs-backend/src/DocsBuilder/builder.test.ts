@@ -70,7 +70,8 @@ function createDocsBuilder(
   entity: Entity,
   configData: Record<string, any> = {},
 ) {
-  return new DocsBuilder({
+  const logger = createMockLogger();
+  const builder = new DocsBuilder({
     preparers: {
       get: jest.fn().mockReturnValue({
         prepare: mockPreparerPrepare,
@@ -87,10 +88,11 @@ function createDocsBuilder(
       fetchTechDocsMetadata: jest.fn().mockResolvedValue({}),
     } as any,
     entity,
-    logger: createMockLogger(),
+    logger,
     config: new ConfigReader(configData),
     scmIntegrations: {} as any,
   });
+  return { builder, logger };
 }
 
 describe('DocsBuilder', () => {
@@ -107,7 +109,7 @@ describe('DocsBuilder', () => {
 
   describe('preserveSources resolution', () => {
     it('should default preserveSources to false when no config or annotation', async () => {
-      const builder = createDocsBuilder(createEntity());
+      const { builder } = createDocsBuilder(createEntity());
       await builder.build();
 
       expect(mockGeneratorRun).toHaveBeenCalledWith(
@@ -118,7 +120,7 @@ describe('DocsBuilder', () => {
     });
 
     it('should set preserveSources to true when global config is enabled', async () => {
-      const builder = createDocsBuilder(createEntity(), {
+      const { builder } = createDocsBuilder(createEntity(), {
         techdocs: {
           generator: {
             preserveSources: { enabled: true },
@@ -138,7 +140,7 @@ describe('DocsBuilder', () => {
       const entity = createEntity({
         'backstage.io/techdocs-source-storage': 'enabled',
       });
-      const builder = createDocsBuilder(entity);
+      const { builder } = createDocsBuilder(entity);
       await builder.build();
 
       expect(mockGeneratorRun).toHaveBeenCalledWith(
@@ -152,7 +154,7 @@ describe('DocsBuilder', () => {
       const entity = createEntity({
         'backstage.io/techdocs-source-storage': 'disabled',
       });
-      const builder = createDocsBuilder(entity, {
+      const { builder } = createDocsBuilder(entity, {
         techdocs: {
           generator: {
             preserveSources: { enabled: true },
@@ -168,8 +170,27 @@ describe('DocsBuilder', () => {
       );
     });
 
+    it('should warn and fall back to config for unrecognized annotation values', async () => {
+      const entity = createEntity({
+        'backstage.io/techdocs-source-storage': 'true',
+      });
+      const { builder, logger } = createDocsBuilder(entity);
+      await builder.build();
+
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "Ignoring unrecognized backstage.io/techdocs-source-storage annotation value 'true'",
+        ),
+      );
+      expect(mockGeneratorRun).toHaveBeenCalledWith(
+        expect.objectContaining({
+          preserveSources: false,
+        }),
+      );
+    });
+
     it('should pass sourceExcludes from config', async () => {
-      const builder = createDocsBuilder(createEntity(), {
+      const { builder } = createDocsBuilder(createEntity(), {
         techdocs: {
           generator: {
             preserveSources: {
@@ -190,7 +211,7 @@ describe('DocsBuilder', () => {
     });
 
     it('should pass undefined sourceExcludes when not configured', async () => {
-      const builder = createDocsBuilder(createEntity(), {
+      const { builder } = createDocsBuilder(createEntity(), {
         techdocs: {
           generator: {
             preserveSources: { enabled: true },
@@ -208,7 +229,7 @@ describe('DocsBuilder', () => {
     });
 
     it('should pass additionalFiles from config', async () => {
-      const builder = createDocsBuilder(createEntity(), {
+      const { builder } = createDocsBuilder(createEntity(), {
         techdocs: {
           generator: {
             preserveSources: {

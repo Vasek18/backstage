@@ -89,6 +89,11 @@ export class DocsBuilder {
       ];
     if (annotation === 'enabled') return true;
     if (annotation === 'disabled') return false;
+    if (annotation) {
+      this.logger.warn(
+        `Ignoring unrecognized backstage.io/techdocs-source-storage annotation value '${annotation}', expected 'enabled' or 'disabled'`,
+      );
+    }
     return (
       this.config.getOptionalBoolean(
         'techdocs.generator.preserveSources.enabled',
