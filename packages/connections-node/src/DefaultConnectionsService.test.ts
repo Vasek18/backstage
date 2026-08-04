@@ -550,6 +550,117 @@ describe('DefaultConnectionsService', () => {
     });
   });
 
+  describe('aws lookup strategy', () => {
+    const awsService = () =>
+      DefaultConnectionsService.create({
+        logger: mockServices.logger.mock(),
+        config: mockConnectionsConfig([
+          {
+            type: 'aws',
+            auth: [
+              {
+                method: 'account',
+                accountId: '111111111111',
+                roleName: 'first-role',
+              },
+              {
+                method: 'account',
+                accountId: '222222222222',
+                accessKeyId: 'second-key',
+                secretAccessKey: 'second-secret',
+              },
+              { method: 'mainAccount', profile: 'main-profile' },
+            ],
+          },
+        ]),
+      });
+
+    it('selects the account matching an account ID or ARN', async () => {
+      const connections = awsService().forPlugin('catalog');
+
+      const byAccountId = await connections.find({
+        type: 'aws',
+        params: { accountId: '111111111111' },
+        authMethods: ['account', 'mainAccount'],
+      });
+      expect(byAccountId.auth).toMatchObject({
+        method: 'account',
+        accountId: '111111111111',
+        roleName: 'first-role',
+      });
+
+      const byArn = await connections.find({
+        type: 'aws',
+        params: { arn: 'arn:aws:iam::222222222222:role/some-role' },
+        authMethods: ['account', 'mainAccount'],
+      });
+      expect(byArn.auth).toMatchObject({
+        method: 'account',
+        accountId: '222222222222',
+        accessKeyId: 'second-key',
+      });
+    });
+
+    it('falls back to the main account when no account matches', async () => {
+      const connections = awsService().forPlugin('catalog');
+
+      const unknownAccount = await connections.find({
+        type: 'aws',
+        params: { accountId: '999999999999' },
+        authMethods: ['mainAccount'],
+      });
+      expect(unknownAccount.auth).toMatchObject({
+        method: 'mainAccount',
+        profile: 'main-profile',
+      });
+
+      const noParams = await connections.find({
+        type: 'aws',
+        params: {},
+        authMethods: ['mainAccount'],
+      });
+      expect(noParams.auth).toMatchObject({ method: 'mainAccount' });
+    });
+
+    it('rejects invalid credential combinations in auth entries', () => {
+      expect(() =>
+        DefaultConnectionsService.create({
+          logger: mockServices.logger.mock(),
+          config: mockConnectionsConfig([
+            {
+              type: 'aws',
+              auth: [
+                {
+                  method: 'account',
+                  accountId: '111111111111',
+                  accessKeyId: 'key-without-secret',
+                },
+              ],
+            },
+          ]),
+        }),
+      ).toThrow(/Invalid connection of type "aws"/);
+    });
+
+    it('rejects multiple aws connections', () => {
+      expect(() =>
+        DefaultConnectionsService.create({
+          logger: mockServices.logger.mock(),
+          config: mockConnectionsConfig([
+            {
+              type: 'aws',
+              auth: [{ method: 'mainAccount' }],
+            },
+            {
+              type: 'aws',
+              auth: [{ method: 'mainAccount', profile: 'other' }],
+            },
+          ]),
+        }),
+      ).toThrow(/Duplicate connection of type "aws"/);
+    });
+  });
+
   describe('title', () => {
     it('uses the configured title when provided', async () => {
       const service = DefaultConnectionsService.create({

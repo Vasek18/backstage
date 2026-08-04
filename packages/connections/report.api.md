@@ -112,6 +112,36 @@ export type ConnectionTypeKey = keyof typeof connectionTypes;
 
 // @public (undocumented)
 export const connectionTypes: {
+  readonly aws: ConnectionType<{
+    type: 'aws';
+    lookupStrategy: 'aws';
+    configSchema: Record<never, never>;
+    auth: readonly (
+      | {
+          method: 'account';
+          title?: string | undefined;
+          match?: ConnectionAuthMatch | undefined;
+          accountId: string;
+          accessKeyId?: string | undefined;
+          secretAccessKey?: string | undefined;
+          profile?: string | undefined;
+          roleName?: string | undefined;
+          partition?: string | undefined;
+          region?: string | undefined;
+          externalId?: string | undefined;
+          webIdentityTokenFile?: string | undefined;
+        }
+      | {
+          method: 'mainAccount';
+          title?: string | undefined;
+          match?: ConnectionAuthMatch | undefined;
+          accessKeyId?: string | undefined;
+          secretAccessKey?: string | undefined;
+          profile?: string | undefined;
+          region?: string | undefined;
+        }
+    )[];
+  }>;
   readonly 'aws-codecommit': ConnectionType<{
     type: 'aws-codecommit';
     lookupStrategy: 'host';
