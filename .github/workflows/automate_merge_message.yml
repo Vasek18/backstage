@@ -34,9 +34,10 @@ jobs:
           # Safe to allow: this job only runs after the PR has already been merged
           # into master, so the checked-out code is no longer untrusted fork content.
           allow-unsafe-pr-checkout: true
+          filter: blob:none
 
       - name: fetch head & base
-        run: git fetch --depth 1 --filter=blob:none origin ${{ github.event.pull_request.head.sha }} ${{ github.event.pull_request.base.sha }}
+        run: git fetch --depth 1 origin ${{ github.event.pull_request.head.sha }} ${{ github.event.pull_request.base.sha }}
 
         # We avoid using the in-source script since this workflow has elevated permissions that we don't want to expose
       - name: Generate Message

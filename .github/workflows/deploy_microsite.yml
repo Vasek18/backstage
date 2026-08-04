@@ -234,6 +234,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: refs/heads/${{ needs.stable.outputs.release }}
+          filter: blob:none
 
       - name: microsite yarn install
         run: yarn install --immutable
@@ -247,7 +248,7 @@ jobs:
 
       - name: grab latest releases docs
         run: |
-          git fetch origin master --depth 1 --filter=blob:none
+          git fetch origin master --depth 1
           git checkout FETCH_HEAD -- docs/releases
 
       - name: create missing generated file
@@ -276,6 +277,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           clean: false
+          filter: blob:none
 
       - name: microsite yarn install
         run: yarn install --immutable
