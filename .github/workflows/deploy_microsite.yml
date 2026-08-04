@@ -247,7 +247,7 @@ jobs:
 
       - name: grab latest releases docs
         run: |
-          git fetch origin master --depth 1
+          git fetch origin master --depth 1 --filter=blob:none
           git checkout FETCH_HEAD -- docs/releases
 
       - name: create missing generated file
