@@ -1,5 +1,11 @@
 # @backstage/create-app
 
+## 0.9.1-next.3
+
+### Patch Changes
+
+- a178067: Added a pre-configured Home page with a customizable widget grid to the default create-app template.
+
 ## 0.9.1-next.2
 
 ### Patch Changes
